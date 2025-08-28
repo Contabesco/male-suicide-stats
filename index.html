@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Male Suicide Statistics – Live Data</title>
+  <meta name="description" content="Live, evidence-based male suicide statistics with country comparison and safety resources." />
+  <link rel="preconnect" href="https://ourworldindata.org">
+  <style>
+    :root {
+      --bg:#0f1116; --panel:#171923; --text:#e9eef7; --muted:#b2bcd5; --accent:#6aa6ff; --ok:#2ecc71; --warn:#ffcc00;
+      --pad:16px; --radius:14px; --max:1100px;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    header { max-width:var(--max); margin:0 auto; padding:32px var(--pad) 8px; }
+    .title { font-size: clamp(1.6rem, 2.4vw, 2.2rem); margin:0 0 6px; }
+    .sub { color:var(--muted); margin:0 0 12px; }
+    .safe {
+      background: #182b1f; border:1px solid #254c33; color:#d8f3e5;
+      padding:12px var(--pad); border-radius:var(--radius); display:flex; gap:12px; align-items:flex-start;
+    }
+    .safe strong { color:#b6f5d2; }
+    .grid { max-width:var(--max); margin:14px auto 40px; padding:0 var(--pad); display:grid; gap:16px; }
+    .panel { background:var(--panel); border:1px solid #23263a; border-radius:var(--radius); padding:var(--pad); }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    select, a.btn, input[type="number"], input[type="range"] {
+      background:#0f172a; color:var(--text); border:1px solid #2a2f45; padding:10px 12px; border-radius:10px; width:auto;
+    }
+    a.btn { text-decoration:none; }
+    iframe { width:100%; height:520px; border:0; border-radius:12px; background:#0b0d14; }
+    footer { max-width:var(--max); margin:0 auto 60px; padding:0 var(--pad); color:var(--muted); }
+    .note { font-size:14px; color:var(--muted); }
+    .twocol { display:grid; grid-template-columns:1fr; gap:16px; }
+    @media (min-width: 900px){ .twocol { grid-template-columns: 1fr 1fr; } }
+    /* Estimator */
+    .est-grid { display:grid; gap:12px; grid-template-columns: 1fr; }
+    .est-row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; align-items:center; }
+    .est-out { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; }
+    .badge { display:inline-block; padding:4px 8px; border:1px solid #2a2f45; border-radius:999px; font-size:12px; color:var(--muted); }
+    .hl { font-weight:600; }
+    .num { font-variant-numeric: tabular-nums; font-weight:600; }
+    .small { font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="title">Male Suicide Statistics (Live)</h1>
+    <p class="sub">Evidence-based charts that refresh when sources update. Data from WHO/IHME via Our World in Data.</p>
+
+    <div class="safe" role="note" aria-label="Help resources">
+      <div>🛟</div>
+      <div>
+        <strong>If you or someone you know may be thinking about suicide:</strong>
+        <br>Find your local, 24/7 help line at
+        <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.
+        If you’re in immediate danger, call your local emergency number.
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Controls -->
+    <section class="panel">
+      <div class="controls">
+        <label for="country">Compare countries:</label>
+        <select id="country">
+          <option value="~OWID_WRL">World (default)</option>
+          <option value="Norway">Norway</option>
+          <option value="United States">United States</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Japan">Japan</option>
+          <option value="South Korea">South Korea</option>
+          <option value="Australia">Australia</option>
+          <option value="Germany">Germany</option>
+          <option value="France">France</option>
+          <option value="India">India</option>
+          <option value="Brazil">Brazil</option>
+        </select>
+        <a class="btn" href="https://ourworldindata.org/suicide" target="_blank" rel="noopener">About the data</a>
+      </div>
+      <p class="note">Male and female rates are age-standardized per 100,000. Reporting can vary by country; see notes on OWID/WHO.</p>
+    </section>
+
+    <!-- NEW: Daily & Hourly estimator -->
+    <section class="panel" id="estimator">
+      <h2>Daily &amp; Hourly Estimates (editable assumptions)</h2>
+      <p class="small">This calculator turns the latest annual estimate into approximate per-day and per-hour figures. You can change the inputs as new numbers are released. Defaults use a recent global estimate (~727,000 deaths/year) and an illustrative male share (72%).</p>
+
+      <div class="est-grid">
+        <div class="est-row">
+          <label for="annualTotal">Annual global suicides</label>
+          <input id="annualTotal" type="number" min="1" step="1" value="727000" />
+        </div>
+        <div class="est-row">
+          <label for="maleShare">Male share (%) <span class="badge" id="maleShareBadge">72%</span></label>
+          <input id="maleShare" type="range" min="40" max="90" step="1" value="72" />
+        </div>
+        <div class="est-row">
+          <label for="daysYear">Days per year</label>
+          <input id="daysYear" type="number" min="360" max="366" step="0.25" value="365.25" />
+        </div>
+
+        <hr style="border:0;border-top:1px solid #23263a">
+
+        <div class="est-out">
+          <div>
+            <div class="small">All sexes / day</div>
+            <div class="num" id="allDay">–</div>
+            <div class="small">per hour: <span class="num" id="allHour">–</span></div>
+          </div>
+          <div>
+            <div class="small">Men / day</div>
+            <div class="num" id="menDay">–</div>
+            <div class="small">per hour: <span class="num" id="menHour">–</span></div>
+          </div>
+          <div>
+            <div class="small">Women / day</div>
+            <div class="num" id="womenDay">–</div>
+            <div class="small">per hour: <span class="num" id="womenHour">–</span></div>
+          </div>
+        </div>
+
+        <p class="small">Important: These are rounded estimates from the annual total. Actual daily counts vary by season, country, and reporting practices.</p>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="panel">
+      <h2>Male vs. female suicide rate (line chart)</h2>
+      <iframe id="lineFrame"
+        src="https://ourworldindata.org/grapher/male-vs-female-suicide-who?tab=chart&stackMode=absolute&region=~OWID_WRL">
+      </iframe>
+      <p class="note">Source: WHO Global Health Estimates via Our World in Data (2000–2021).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Male-to-female ratio of suicide rate (world map)</h2>
+      <iframe id="ratioMap"
+        src="https://ourworldindata.org/grapher/male-female-ratio-suicides-rates?tab=map&region=World&time=2021">
+      </iframe>
+      <p class="note">A ratio &gt;1 means higher male rate than female. Source: WHO via OWID.</p>
+    </section>
+
+    <section class="panel">
+      <div class="twocol">
+        <div>
+          <h3>Overall suicide rate (both sexes)</h3>
+          <iframe
+            src="https://ourworldindata.org/grapher/death-rate-from-suicides-ghe?tab=chart&region=~OWID_WRL">
+          </iframe>
+          <p class="note">WHO GHE crude rate per 100,000 (both sexes).</p>
+        </div>
+        <div>
+          <h3>Estimated number of suicides (both sexes)</h3>
+          <iframe
+            src="https://ourworldindata.org/grapher/number-suicide-deaths?tab=chart&region=~OWID_WRL">
+          </iframe>
+          <p class="note">IHME Global Burden of Disease estimates (1980–2021).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Context &amp; Key Facts</h2>
+      <ul>
+        <li>Suicide is complex and preventable. If you need support, see the help box above.</li>
+        <li>Globally, men die by suicide at higher rates than women; the ratio varies by country and culture.</li>
+        <li>Data definitions and under-reporting vary by country; always read the source notes.</li>
+      </ul>
+      <p class="note">Sources: WHO &amp; Our World in Data (see link in the controls).</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built with public data from WHO/IHME via Our World in Data. This site stores no personal data, cookies, or trackers.</p>
+  </footer>
+
+  <script>
+    // Country → update OWID embeds
+    const select = document.getElementById('country');
+    const line = document.getElementById('lineFrame');
+    select.addEventListener('change', () => {
+      const region = encodeURIComponent(select.value);
+      line.src = `https://ourworldindata.org/grapher/male-vs-female-suicide-who?tab=chart&stackMode=absolute&region=${region}`;
+    });
+
+    // Estimator logic
+    const annualTotalEl = document.getElementById('annualTotal');
+    const maleShareEl = document.getElementById('maleShare');
+    const maleShareBadge = document.getElementById('maleShareBadge');
+    const daysYearEl = document.getElementById('daysYear');
+
+    const allDayEl = document.getElementById('allDay');
+    const allHourEl = document.getElementById('allHour');
+    const menDayEl = document.getElementById('menDay');
+    const menHourEl = document.getElementById('menHour');
+    const womenDayEl = document.getElementById('womenDay');
+    const womenHourEl = document.getElementById('womenHour');
+
+    function fmt(n){ return Number(n).toLocaleString(undefined, {maximumFractionDigits:0}); }
+    function fmt1(n){ return Number(n).toLocaleString(undefined, {maximumFractionDigits:1}); }
+
+    function recalc(){
+      const annual = Math.max(1, +annualTotalEl.value || 0);
+      const malePct = Math.min(99.9, Math.max(0.1, +maleShareEl.value || 0));
+      const days = Math.min(400, Math.max(300, +daysYearEl.value || 365.25));
+
+      maleShareBadge.textContent = malePct.toFixed(0) + '%';
+
+      const perDay = annual / days;
+      const perHour = perDay / 24;
+
+      const menPerDay = perDay * (malePct/100);
+      const menPerHour = menPerDay / 24;
+
+      const womenPerDay = perDay * (1 - malePct/100);
+      const womenPerHour = womenPerDay / 24;
+
+      allDayEl.textContent = fmt(perDay);
+      allHourEl.textContent = fmt1(perHour);
+
+      menDayEl.textContent = fmt(menPerDay);
+      menHourEl.textContent = fmt1(menPerHour);
+
+      womenDayEl.textContent = fmt(womenPerDay);
+      womenHourEl.textContent = fmt1(womenPerHour);
+    }
+
+    [annualTotalEl, maleShareEl, daysYearEl].forEach(el => el.addEventListener('input', recalc));
+    recalc(); // initial
+  </script>
+</body>
+</html>
